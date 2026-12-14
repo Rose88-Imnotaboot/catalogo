@@ -2,7 +2,13 @@
 
 Referencia para cualquier página o componente nuevo. Estilo: marca terracota con una sensación
 tipo Duolingo en formas y movimiento (botones con volumen, bordes de 2px, esquinas redondeadas,
-tipografía redondeada). Sin mascotas ni ilustraciones: solo UI.
+tipografía redondeada). Sin ilustraciones: solo UI. La única mascota es la del logo.
+
+**Logo:** Tapi en naranja plano (`public/tapi.svg`) + «tiendatap» en minúsculas, peso 900, color
+`--tapi`. `--tapi` es solo para el logo. El favicon, los iconos (`app/favicon.ico`,
+`app/icon.png`, `app/apple-icon.png`) y la imagen para compartir (`public/tiendatap-logo.png`) usan la
+foto de perfil de las redes (Tapi 3D sonriendo sobre azul). En la pestaña va recortada en círculo; el de Apple
+y el de compartir van cuadrados.
 
 Colores de marca en `specs/color-marca.md`. Los tokens viven en `app/globals.css`; no usar colores
 sueltos (`text-white`, `bg-red-500`, `#25D366`…) salvo texto/íconos sobre fotos.
@@ -29,8 +35,10 @@ Contraste mínimo AA: 4.5:1 texto normal, 3:1 grande/iconos. Medir antes de aña
 
 - **`Button`**: variantes `default` (terracota), `whatsapp`, `destructive`, `dangerOutline`
   (Eliminar discreto), `outline`, `secondary`, `ghost`, `link`. Tamaños `default` (44px), `sm`
-  (36px + área táctil de 44px), `lg`, `icon`. Los rellenos tienen canto inferior y se hunden al
-  presionar. ghost/link usan `scale(0.96)`.
+  (36px + área táctil de 44px), `lg`, `icon`. Dos niveles: **principal** (`default`, `whatsapp`,
+  `destructive`) relleno, con canto inferior que se hunde al presionar; **secundario** (`outline`,
+  `secondary`, `ghost`, `dangerOutline`) plano, sin caja, borde ni sombra, naranja al activar (rojo
+  el destructivo), con `scale(0.96)`. Los filtros (inicio y tienda) son pestañas de texto.
 - **`Input`/`Select`/`Card`/`Badge`/`Sheet`**: mismo lenguaje (borde 2px, radio 16/24px).
 - **`IconSwap`**: cruza dos iconos (opacity + scale + blur) para estados (más→palomita, luna↔sol).
 - Clases CSS en `globals.css` para vistas sin `Button`: `.primary-button`, `.secondary-button`,

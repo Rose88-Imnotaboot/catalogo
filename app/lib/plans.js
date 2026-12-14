@@ -3,33 +3,45 @@
 export const PLANS = {
   free: {
     key: 'free',
-    priceMxn: 0, // anual
+    priceMxn: 0,
+    billingMonths: null,
     label: 'Free',
     maxProducts: 10,
     maxCategories: 0,
     // Free solo permite fotos, nombre, descripción corta y precio.
     fullProductFeatures: false,
     maxDescriptionLength: 100,
+    // Tablero de pedidos en el panel del vendedor.
+    orders: false,
   },
-  plus: {
-    key: 'plus',
-    priceMxn: 399, // anual
-    label: 'Plus',
-    maxProducts: 40,
-    maxCategories: 5,
+  go: {
+    key: 'go',
+    priceMxn: 79, // mensual
+    billingMonths: 1,
+    label: 'Go',
+    maxProducts: null,
+    maxCategories: null,
     fullProductFeatures: true,
     maxDescriptionLength: null,
+    orders: true,
   },
+  // Ya no se vende: solo lo conservan las tiendas que existían antes de los planes (hasta 2027-10-12).
   max: {
     key: 'max',
     priceMxn: 799, // anual
+    billingMonths: 12,
     label: 'Max',
     maxProducts: null,
     maxCategories: null,
     fullProductFeatures: true,
     maxDescriptionLength: null,
+    orders: true,
+    legacy: true,
   },
 };
+
+// Armado opcional de la tienda por el equipo de TiendaTap (pago único).
+export const SETUP_PRICE_MXN = 299;
 
 export const PLAN_KEYS = Object.keys(PLANS);
 export const DEFAULT_PLAN = 'free';
@@ -38,23 +50,27 @@ export function getPlan(key) {
   return PLANS[key] || PLANS[DEFAULT_PLAN];
 }
 
-// Las suscripciones de pago son anuales; Free no vence.
+// Los planes de pago vencen (Go cada mes, Max cada año); Free no.
 export function planExpires(key) {
-  return key !== 'free';
+  return getPlan(key).billingMonths !== null;
 }
 
-// Hoy + 1 año, como YYYY-MM-DD (fecha local).
-export function defaultPlanExpiry(from = new Date()) {
-  const d = new Date(from);
-  d.setFullYear(d.getFullYear() + 1);
+// Hoy + un periodo del plan, como YYYY-MM-DD (fecha local). Si el mes destino no tiene ese día
+// (31 ene + 1 mes) queda en su último día.
+export function defaultPlanExpiry(key, from = new Date()) {
+  const months = getPlan(key).billingMonths || 0;
+  const d = new Date(from.getFullYear(), from.getMonth() + months, 1);
+  const lastDay = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  d.setDate(Math.min(from.getDate(), lastDay));
   const pad = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-// Vencimiento a guardar: Free → null; si se envió una fecha, esa; si no, la actual o hoy + 1 año.
+// Vencimiento a guardar: Free → null; si se envió una fecha, esa; si no, la actual o un periodo
+// desde hoy. `current` solo debe pasarse si el plan no cambió.
 export function resolvePlanExpiry(planKey, requested, current = null) {
   if (!planExpires(planKey)) return null;
-  return requested || current || defaultPlanExpiry();
+  return requested || current || defaultPlanExpiry(planKey);
 }
 
 // YYYY-MM-DD que exista en el calendario (rechaza 2027-02-31, que Date convertiría en marzo).

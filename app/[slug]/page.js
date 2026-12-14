@@ -257,7 +257,7 @@ export default async function VendorPublicPage({ params, searchParams }) {
             className="group inline-flex flex-col items-center gap-1 text-sm font-bold text-[var(--muted)]"
           >
             <span className="inline-flex items-center gap-2">
-              <img src={SITE_LOGO} alt="" width={20} height={20} className="h-5 w-5 rounded-md" />
+              <img src="/tapi.svg" alt="" width={20} height={20} className="h-5 w-5" />
               Tienda creada con TiendaTap
             </span>
             <span className="text-[var(--accent-text)] group-hover:underline">Crea la tuya gratis</span>

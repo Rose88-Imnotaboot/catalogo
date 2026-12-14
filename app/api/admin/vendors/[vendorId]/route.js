@@ -74,9 +74,10 @@ export async function PUT(request, { params }) {
     // Los cambios rápidos de la lista (activar/en línea) no mandan región: no se debe borrar.
     if (state !== undefined) vendor.state = state || null;
     if (city !== undefined) vendor.city = city || null;
+    const planChanged = Boolean(plan) && plan !== vendor.plan;
     if (plan) vendor.plan = plan;
     if (plan || planExpiresAt !== undefined) {
-      vendor.planExpiresAt = resolvePlanExpiry(vendor.plan, planExpiresAt, vendor.planExpiresAt);
+      vendor.planExpiresAt = resolvePlanExpiry(vendor.plan, planExpiresAt, planChanged ? null : vendor.planExpiresAt);
     }
     await vendor.save();
 

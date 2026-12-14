@@ -9,11 +9,12 @@ import { OrderAlertToast, useOrderAlerts } from './OrderAlerts';
 
 // basePath: '/admin/vendors/<id>' (admin) o '/dashboard' (vendedor).
 // vendorId/role: para consultar cuántos pedidos nuevos hay (contador de la pestaña "Pedidos").
-export default function VendorTabs({ basePath, vendorId, role }) {
+// alerts: false si el plan no incluye pedidos (no se consultan ni se avisan).
+export default function VendorTabs({ basePath, vendorId, role, alerts = true }) {
   const pathname = usePathname();
   const base = basePath;
   const onOrders = pathname.startsWith(`${base}/orders`);
-  const { newCount: newOrders, setNewCount, toast, dismissToast, flash } = useOrderAlerts({ vendorId, role, ordersHref: `${base}/orders` });
+  const { newCount: newOrders, setNewCount, toast, dismissToast, flash } = useOrderAlerts({ vendorId: alerts ? vendorId : null, role, ordersHref: `${base}/orders` });
   useEffect(() => {
     const onCounts = (event) => setNewCount(Number(event.detail?.nuevo) || 0);
     window.addEventListener(ORDER_COUNTS_EVENT, onCounts);

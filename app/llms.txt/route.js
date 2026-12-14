@@ -1,10 +1,10 @@
-import { PLANS } from '@/app/lib/plans';
+import { PLANS, SETUP_PRICE_MXN } from '@/app/lib/plans';
 import { SITE_URL, SITE_NAME } from '@/app/lib/site';
 
 // Resumen de TiendaTap para asistentes de IA (formato llms.txt). Los planes salen de app/lib/plans.js.
-// No prometer "sin comisiones": se planean comisiones para pagos in-app en Max (docs/PROJECT.md).
+// No prometer "sin comisiones": se planean comisiones para pagos in-app (docs/PROJECT.md).
 export function GET() {
-  const { free, plus, max } = PLANS;
+  const { free, go } = PLANS;
   const body = `# ${SITE_NAME}
 
 > ${SITE_NAME} es una plataforma mexicana para crear la tienda en línea (catálogo digital) de un negocio local de forma gratuita. El negocio sube sus productos con fotos y precios, comparte su enlace (${SITE_URL}/nombre-del-negocio) y sus clientes arman un carrito y envían el pedido directo al WhatsApp del negocio. No requiere apps ni conocimientos de páginas web.
@@ -14,11 +14,11 @@ export function GET() {
 - Negocios locales y emprendedores en México que venden por WhatsApp y redes sociales: comida, belleza, ropa, regalos, servicios, hogar y más.
 - Quien busca crear una tienda en línea gratis o un catálogo digital con pedidos por WhatsApp.
 
-## Planes (precios anuales en pesos mexicanos)
+## Planes (precios en pesos mexicanos)
 
 - Plan ${free.label} (gratis): hasta ${free.maxProducts} productos; cada producto con 2 fotos, nombre, descripción corta y precio; sin categorías.
-- Plan ${plus.label} ($${plus.priceMxn} MXN al año): hasta ${plus.maxProducts} productos y ${plus.maxCategories} categorías; variantes, precio de mayoreo y etiquetas.
-- Plan ${max.label} ($${max.priceMxn} MXN al año): productos y categorías sin límite y todas las funciones.
+- Plan ${go.label} ($${go.priceMxn} MXN al mes): productos y categorías sin límite, variantes, precio de mayoreo, etiquetas, descuentos y tablero de pedidos.
+- Armado de la tienda (opcional): $${SETUP_PRICE_MXN} MXN una sola vez.
 
 ## Funciones
 

@@ -37,21 +37,29 @@
 - Los precios siguen con `$`, sin moneda. Los planes se cobran en MXN.
 
 ### Planes de suscripción
-- Tres planes anuales por vendor (`Vendor.plan`): **Free** (gratis), **Plus** ($399 MXN) y
-  **Max** ($799 MXN). Límites centralizados en `app/lib/plans.js`; validación de servidor en
-  `lib/plan-limits.js`.
+- **Estrategia (dic 2026):** nicho de comida por encargo; el catálogo es gratis y se cobra por
+  gestionar pedidos. Métrica: tiendas con 5 o más pedidos por semana.
+- Dos planes a la venta (`Vendor.plan`): **Free** (gratis) y **Go** ($79 MXN al mes). Aparte, un
+  **armado** opcional de la tienda por $299 (pago único, cobro manual; no se guarda en la BD).
+  Límites y precios en `app/lib/plans.js`; validación de servidor en `lib/plan-limits.js`.
   - **Free**: máx. 10 productos, sin categorías; el producto solo tiene 2 fotos, nombre,
     descripción de hasta 100 caracteres y precio (sin categoría, etiqueta, SKU, variantes ni
-    mayoreo).
-  - **Plus**: todas las funciones de producto, máx. 40 productos y 5 categorías.
-  - **Max**: sin límites. Solo se vende lo que existe hoy: el cobro con tarjeta dentro de
-    TiendaTap es una idea futura NO anunciada (no mencionarla en planes, SEO ni `llms.txt`).
-- Suscripción anual: cada tienda guarda su vencimiento (`Vendor.planExpiresAt`; Free no vence).
-  Al asignar Plus/Max el admin propone hoy + 1 año y puede editar la fecha; el admin y el vendor
-  ven "vence el …". Todavía no pasa nada al vencer (ver Pendientes).
-- Página pública **`/planes`** con precios, qué incluye cada plan y preguntas frecuentes (los
-  números salen de `app/lib/plans.js`). Free lleva a registrarse; Plus/Max abren WhatsApp de
-  contacto (`CONTACT_WHATSAPP`). Enlazada desde el header, la home, el registro y el dashboard.
+    mayoreo). Sin tablero de pedidos.
+  - **Go**: sin límites, todas las funciones de producto y tablero de pedidos.
+  - **Max** (legado, ya no se vende): sin límites y con tablero; lo conservan las tiendas que
+    existían antes de los planes.
+  - Solo se vende lo que existe hoy: no anunciar avisos con el panel cerrado ni pagos con tarjeta.
+- **Pedidos según plan:** el pedido del cliente se guarda y se manda por WhatsApp en todos los
+  planes. Un vendedor sin tablero ve en "Pedidos" una invitación a Go (con cuántos pedidos tiene
+  guardados), sin avisos, y la API y las herramientas MCP de pedidos le responden sin acceso. El
+  admin los ve siempre.
+- Vencimiento: cada tienda guarda `Vendor.planExpiresAt` (Free no vence). El admin propone hoy + 1
+  mes (Go) o + 1 año (Max) y puede editarlo. En la web todavía no pasa nada al vencer (ver
+  Pendientes); en las herramientas MCP un plan vencido cuenta como Free.
+- Página pública **`/planes`** con precios, qué incluye cada plan, el armado y preguntas
+  frecuentes (planes y precios salen de `app/lib/plans.js`). Free lleva a registrarse; Go y el
+  armado abren WhatsApp de contacto (`CONTACT_WHATSAPP`). Enlazada desde el header, la home, el
+  registro y el dashboard.
 - Slugs reservados (`app/lib/reserved-slugs.js`: `planes`, `admin`, `login`…) para que ninguna
   tienda quede tapada por una página de la app.
 - Por ahora el plan solo lo asigna el admin (al crear o editar la tienda). El registro público
@@ -65,18 +73,18 @@
 ### Suscripciones (tarjetas con valores)
 - Segunda modalidad de venta, mezclada con los productos en la Vitrina. Es una tarjeta prepago
   (pavos de Fortnite, puntos Amazon/Nintendo): **nombre + imagen + 1 a 3 valores**
-  (monto y nombre opcional). No es el plan Free/Plus/Max de la tienda.
+  (monto y nombre opcional). No es el plan Free/Go de la tienda.
 - Modelo: `Product.kind = 'card'` y sus valores son `ProductVariant` (precio obligatorio);
   `Product.price` guarda el valor más bajo. Por eso comparten límite de plan, orden, duplicar,
   buscador y carrito con los productos.
 - Se crea y edita desde `/dashboard/products` y desde admin (mismos componentes). Disponible en
   todos los planes; en Free cuenta dentro del límite de 10 junto con los productos (se puede
-  mezclar). Sin SKU ni mayoreo; categoría y etiqueta solo en Plus/Max.
+  mezclar). Sin SKU ni mayoreo; categoría y etiqueta solo en Go/Max.
 - La imagen no es obligatoria (igual que en los productos); sin imagen se muestra el ícono de marcador.
 - Código: reglas puras en `app/lib/products.js`, lógica en `lib/services/productService.js`,
   consultas ORM en `db/queries/products.js`; las rutas API solo autorizan y llaman al servicio.
 - Editar un producto ya no borra las fotos de sus variantes (se actualizan por `id`).
-- **Descuento** (Plus/Max, solo productos; las suscripciones no): porcentaje 1–99 por producto
+- **Descuento** (Go/Max, solo productos; las suscripciones no): porcentaje 1–99 por producto
   (`Product.discountPercent`) y casilla "Aplicar también al precio de mayoreo"
   (`discountOnWholesale`, la elige el vendedor). La tarjeta y el detalle muestran el precio de
   lista tachado y el que queda; el carrito calcula (cada renglón guarda precio de lista +
@@ -84,7 +92,7 @@
   descuento y el ahorro. En Free se ignora aunque llegue en la petición.
 - La tarjeta de producto con variantes o suscripción abre el detalle ("Elegir") en vez de agregar
   el precio base.
-- **Mayoreo desde la tarjeta** (Plus/Max, productos con mayoreo y sin variantes): selector
+- **Mayoreo desde la tarjeta** (Go/Max, productos con mayoreo y sin variantes): selector
   `Pieza | <unidad> ×N`; la unidad mayorista es editable (`Product.wholesaleUnit`: Caja, Paquete,
   Docena…; vacío = "Caja"); el precio y "Agregar" siguen a la opción elegida. Con variantes, el mayoreo
   se elige en el detalle. En el carrito la caja es un renglón distinto de la pieza (`id` con
@@ -278,11 +286,13 @@
   mayoreo aplica al precio base del producto sin importar la variante seleccionada; el vendedor
   puede aclarar condiciones por variante en el campo de descripción. Ver detalle técnico en
   el modelo `ProductVariant` y `ProductDetailSheet.js` si se retoma.
+- **Cobro**: por ahora el Plan Go se paga por **transferencia** y se activa a mano; a futuro será
+  con **Mercado Pago** (sin integrar). El armado de $299 se cobra por fuera de la app, con un link de
+  pago del dueño (tarjeta o transferencia).
 - **Pagos in-app**: pendiente e idea futura NO anunciada (nada público debe prometerla). Podría
   servir para cobrar la suscripción a los vendors y que los clientes del vendor paguen con tarjeta. Hoy el plan se cambia manualmente desde admin.
-- **Comisiones en Max**: se planea cobrar comisión por las ventas con pago in-app del plan Max
-  (por definir). Mientras tanto, no prometer "sin comisiones" en textos, SEO ni `llms.txt`.
-- **Vencimiento de la suscripción (anual)**: la fecha ya se guarda; falta lo que pasa con ella, que
+- **Comisiones por pago in-app**: se planea cobrar comisión por esas ventas (por definir). Mientras tanto, no prometer "sin comisiones" en textos, SEO ni `llms.txt`.
+- **Vencimiento de la suscripción (Go mensual, Max anual)**: la fecha ya se guarda; falta lo que pasa con ella, que
   va junto con los pagos: 5 días antes de que termine hay que avisar al vendor y pedirle que
   registre sus datos de pago, y decidir qué pasa si no paga. Las tiendas legadas (las que existían al lanzar los planes, 2026-10-12) se quedan en Max
   y su primer año vence el **2027-10-12**; no se les baja de plan.
@@ -290,6 +300,10 @@
 
 ## Changelog reciente
 
+- **2026-12-14** — logo nuevo: Tapi en naranja plano y «tiendatap» en naranja en el encabezado;
+  favicon, icono de Apple e imagen para compartir usan la foto de perfil de las redes.
+- **2026-12-14** — Plan Go ($79 al mes) sustituye a Plus y Max; armado opcional de $299; el tablero
+  de pedidos pasa a ser de pago.
 - **2026-10-27** — suscripciones (tarjetas con valores), servicio de productos, variantes que
   conservan su foto al editar, botón Planes del header en `outline`.
 - **2026-10-12** — planes de suscripción Free / Plus / Max con límites de productos, categorías

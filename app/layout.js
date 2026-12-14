@@ -15,7 +15,6 @@ export const metadata = {
   title: { default: SITE_TITLE, template: `%s | ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  icons: { icon: SITE_LOGO },
   openGraph: {
     type: 'website',
     siteName: SITE_NAME,

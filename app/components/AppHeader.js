@@ -34,15 +34,9 @@ export default function AppHeader({ whatsappPhone }) {
   return (
     <header className="flex justify-between items-center gap-4 px-6 pt-5 max-w-[1200px] mx-auto">
       {showBrand ? (
-        <Link href="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
-          <img
-            src="/tiendatap_logo.jpg"
-            alt="TiendaTap logo"
-            width={48}
-            height={48}
-            className="img-outline w-12 h-12 rounded-xl object-cover"
-          />
-          <span className="text-xl font-extrabold">TiendaTap</span>
+        <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
+          <img src="/tapi.svg" alt="" width={44} height={44} className="w-11 h-11" />
+          <span className="text-2xl font-black tracking-tight text-[var(--tapi)]">tiendatap</span>
         </Link>
       ) : (
         <div className="h-9" />

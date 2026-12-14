@@ -223,8 +223,6 @@
 - Header de tienda tipo "perfil" (referencia: apps de red social) — logo, nombre, slogan,
   indicador online, botón de **ubicación** (popover con ciudad/estado desde config, solo si
   el vendor los llenó), botón "Mensajes" (WhatsApp) y like con contador.
-- Tabs `Vitrina` (ícono 🛍️, sin texto — grid de productos actual) / `Presentaciones`
-  (placeholder "Próximamente", sin funcionalidad aún).
 - Catálogo (`CategoryFilterBar`): buscador con **autocompletado** (dropdown de hasta 6
   sugerencias con foto/nombre/precio, debounce 300ms, endpoint
   `/api/vendors/[vendorId]/products/search`), botón "Categorías" que despliega/colapsa los

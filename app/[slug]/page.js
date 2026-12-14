@@ -11,7 +11,6 @@ import { Button } from '@/app/components/ui/button';
 import LikeButton from '@/app/components/LikeButton';
 import OnlineIndicator from '@/app/components/OnlineIndicator';
 import LocationButton from '@/app/components/LocationButton';
-import StoreTabs from '@/app/components/StoreTabs';
 import { ArrowLeft, ArrowRight, Package } from 'lucide-react';
 import { MessageCircle } from 'lucide-react';
 import { getPlan, productForPublicPlan, visibleCategories } from '@/app/lib/plans';
@@ -199,9 +198,6 @@ export default async function VendorPublicPage({ params, searchParams }) {
             </div>
           </div>
         </section>
-
-        {/* Tabs de la tienda */}
-        <StoreTabs />
 
         {/* Filtros */}
         <section className="flex flex-col gap-3">

@@ -68,14 +68,14 @@ module.exports = (sequelize) => {
       type: DataTypes.STRING,
       allowNull: true,
     },
-    // Plan de suscripción: free | plus | max (límites en app/lib/plans.js).
+    // Plan de suscripción: free | go | max (max ya no se vende) (límites en app/lib/plans.js).
     plan: {
       type: DataTypes.STRING,
       allowNull: false,
       defaultValue: 'free',
-      validate: { isIn: [['free', 'plus', 'max']] },
+      validate: { isIn: [['free', 'go', 'max']] },
     },
-    // Vencimiento de la suscripción anual (Plus/Max). Free no vence: null.
+    // Vencimiento de la suscripción (Go mensual, Max anual). Free no vence: null.
     planExpiresAt: {
       type: DataTypes.DATEONLY,
       allowNull: true,

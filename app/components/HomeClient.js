@@ -15,12 +15,11 @@ function logoSrc(logoUrl) {
 }
 
 // Chips con canto inferior: mismo lenguaje que los botones con volumen.
+// Filtros como pestañas de texto, igual que las categorías de la tienda (CategoryFilterBar).
 const CHIP =
-  'inline-flex h-10 flex-shrink-0 items-center gap-1.5 rounded-lg border-2 px-4 text-sm font-bold whitespace-nowrap transition-[background-color,border-color,box-shadow,transform] duration-100 ease-out active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
-const CHIP_ON =
-  'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)] shadow-[0_2px_0_0_var(--accent)]';
-const CHIP_OFF =
-  'border-[var(--border-strong)] bg-[var(--card)] text-[var(--text)] shadow-[0_2px_0_0_var(--border-strong)] hover:bg-[var(--accent-soft)]';
+  'inline-flex h-11 flex-shrink-0 items-center gap-1.5 border-b-2 bg-transparent px-2 text-sm whitespace-nowrap transition-colors duration-100 ease-out hover:text-[var(--accent-text)] active:text-[var(--accent-text)] focus-visible:outline-none focus-visible:text-[var(--accent-text)] focus-visible:ring-2 focus-visible:ring-ring';
+const CHIP_ON = 'border-[var(--accent)] font-extrabold text-[var(--accent-text)]';
+const CHIP_OFF = 'border-transparent font-bold text-[var(--muted)]';
 
 function FilterSelect({ label, allLabel, value, options, onChange }) {
   return (
@@ -29,7 +28,7 @@ function FilterSelect({ label, allLabel, value, options, onChange }) {
         aria-label={label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={`${CHIP} ${value ? CHIP_ON : CHIP_OFF} cursor-pointer appearance-none pr-9`}
+        className={`${CHIP} ${value ? CHIP_ON : CHIP_OFF} cursor-pointer appearance-none pr-7`}
       >
         <option value="">{allLabel}</option>
         {options.map((o) => (
@@ -263,7 +262,7 @@ export default function HomeClient({ vendors, total, page, tags, search, region,
           {[
             { icon: Link2, title: 'Tu tienda con enlace propio', text: 'Comparte tiendatap.com/tu-negocio en redes, estados de WhatsApp o un código QR.' },
             { icon: ShoppingBag, title: 'Pedidos por WhatsApp', text: 'Tus clientes arman su carrito y te llega el pedido listo en tu WhatsApp.' },
-            { icon: Sparkles, title: 'Empieza gratis', text: 'El plan Free incluye hasta 10 productos. Sube a Plus o Max cuando crezcas.' },
+            { icon: Sparkles, title: 'Empieza gratis', text: 'El plan Free incluye hasta 10 productos. Sube a Plan Go cuando crezcas.' },
           ].map(({ icon: Icon, title, text }) => (
             <li key={title} className="flex gap-3 rounded-2xl bg-[var(--card)] p-4">
               <Icon className="mt-0.5 h-5 w-5 flex-shrink-0 text-[var(--accent-text)]" strokeWidth={2} aria-hidden="true" />

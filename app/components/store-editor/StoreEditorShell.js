@@ -5,6 +5,7 @@ import SignOutButton from '@/app/components/SignOutButton';
 import PlanLine from './PlanLine';
 import VendorTabs from './VendorTabs';
 import StoreQrButton from './StoreQrButton';
+import { getPlan } from '@/app/lib/plans';
 
 // Encabezado compartido de "Editar tienda" (admin y vendedor): título, link público + QR,
 // iconos de tema / volver / cerrar sesión y pestañas.
@@ -47,7 +48,7 @@ export default function StoreEditorShell({ vendor, basePath, backHref, role = 'v
             <StoreQrButton url={publicUrl} label={publicLabel} logoSrc={logoSrc} slug={vendor.slug} />
           </div>
           <div className="pt-3">
-            <VendorTabs basePath={basePath} vendorId={vendor.id} role={role} />
+            <VendorTabs basePath={basePath} vendorId={vendor.id} role={role} alerts={role === 'admin' || getPlan(vendor.plan).orders} />
           </div>
         </CardHeader>
       </Card>

@@ -11,6 +11,7 @@
   /* Marca (valores puros; usar en fondos grandes, bordes y detalles, no como texto) */
   --brand:        #D2571E; /* Terracota Tap */
   --brand-soft:   #F4A261; /* Durazno */
+  --tapi:         #F7861C; /* Naranja Tapi: solo logo (igual que public/tapi.svg) */
 
   /* Superficie */
   --bg:             #FFF8F3;
@@ -233,41 +234,39 @@ img { max-width: 100%; display: block; }
   font-size: 0.95rem;
 }
 
-/* ── Botones con volumen (clases para vistas que no importan <Button>) ─
-   Misma receta que components/ui/button.jsx: canto inferior + se hunde al presionar. */
+/* ── Botones (clases para vistas que no importan <Button>) ─
+   Misma receta que components/ui/button.jsx: principal con volumen, secundario plano. */
 .primary-button,
 .secondary-button {
-  --d: 4px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   min-height: 44px;
   padding: 0.6rem 1.25rem;
+  border: none;
   border-radius: 16px;
   font-weight: 700;
   font-size: 0.875rem;
   white-space: nowrap;
   user-select: none;
-  box-shadow: 0 var(--d) 0 0 var(--btn-edge);
-  transition: transform 100ms ease-out, box-shadow 100ms ease-out, background-color 100ms ease-out;
+  transition: transform 100ms ease-out, box-shadow 100ms ease-out, color 100ms ease-out;
 }
 .primary-button {
+  --d: 4px;
   --btn-edge: var(--accent-edge);
-  border: none;
   background: var(--accent);
   color: var(--accent-fg);
+  box-shadow: 0 var(--d) 0 0 var(--btn-edge);
 }
-.secondary-button {
-  --btn-edge: var(--border-strong);
-  border: 2px solid var(--border-strong);
-  background: var(--card);
-  color: var(--text);
-}
+.secondary-button { background: transparent; color: var(--muted); }
 @media (hover: hover) {
-  .primary-button:hover, .secondary-button:hover { transform: translateY(-2px); box-shadow: 0 calc(var(--d) + 2px) 0 0 var(--btn-edge); }
+  .primary-button:hover { transform: translateY(-2px); box-shadow: 0 calc(var(--d) + 2px) 0 0 var(--btn-edge); }
+  .secondary-button:hover { color: var(--accent-text); }
 }
-.primary-button:active, .secondary-button:active { transform: translateY(var(--d)); box-shadow: 0 0 0 0 var(--btn-edge); }
+.primary-button:active { transform: translateY(var(--d)); box-shadow: 0 0 0 0 var(--btn-edge); }
+.secondary-button:active { transform: scale(0.96); color: var(--accent-text); }
+.secondary-button:focus-visible { color: var(--accent-text); }
 .primary-button:disabled, .secondary-button:disabled { opacity: 0.5; box-shadow: none; pointer-events: none; }
 
 /* ── Forms ──────────────────────────────────────────────────── */

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Check, Minus, MessageCircle } from 'lucide-react';
 import { Button } from '@/app/components/ui/button';
-import { PLANS } from '@/app/lib/plans';
+import { PLANS, SETUP_PRICE_MXN } from '@/app/lib/plans';
 import JsonLd from '@/app/components/JsonLd';
 import { SITE_URL, SITE_NAME } from '@/app/lib/site';
 
@@ -9,13 +9,13 @@ import { SITE_URL, SITE_NAME } from '@/app/lib/site';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Planes y precios: tienda en línea gratis o desde $399 al año',
+  title: 'Planes y precios: tienda en línea gratis o Plan Go por $79 al mes',
   description:
-    'Planes anuales de TiendaTap para tu catálogo en línea: Free gratis (10 productos), Plus $399 MXN (40 productos y 5 categorías) y Max $799 MXN (sin límites). Pedidos por WhatsApp.',
+    'Planes de TiendaTap para tu catálogo en línea: Free gratis (10 productos) y Go por $79 MXN al mes (sin límites y con tablero de pedidos). Armado opcional de tu tienda por $299.',
   alternates: { canonical: '/planes' },
 };
 
-const { free, plus, max } = PLANS;
+const { free, go } = PLANS;
 
 // Lo que incluye cada plan. Los números salen de app/lib/plans.js para no desincronizarse.
 const PLAN_CARDS = [
@@ -25,45 +25,39 @@ const PLAN_CARDS = [
     features: [
       { text: `Hasta ${free.maxProducts} productos`, included: true },
       { text: `2 fotos, nombre, descripción corta (${free.maxDescriptionLength} caracteres) y precio`, included: true },
-      { text: 'Pedidos directo a tu WhatsApp', included: true },
-      { text: 'Categorías', included: false },
-      { text: 'Variantes, mayoreo y etiquetas', included: false },
+      { text: 'Tu enlace, código QR y pedidos directo a tu WhatsApp', included: true },
+      { text: 'Categorías, variantes, mayoreo y etiquetas', included: false },
+      { text: 'Tablero de pedidos', included: false },
     ],
   },
   {
-    plan: plus,
-    summary: 'Todas las funciones para un catálogo mediano.',
+    plan: go,
+    summary: 'Todo tu catálogo y tus pedidos en orden.',
     features: [
-      { text: `Hasta ${plus.maxProducts} productos`, included: true },
-      { text: `Hasta ${plus.maxCategories} categorías`, included: true },
-      { text: 'Variantes, precio de mayoreo y etiquetas', included: true },
-      { text: 'Pedidos directo a tu WhatsApp', included: true },
-    ],
-  },
-  {
-    plan: max,
-    summary: 'Sin límites, para catálogos grandes.',
-    features: [
-      { text: 'Productos sin límite', included: true },
-      { text: 'Categorías sin límite', included: true },
-      { text: 'Variantes, precio de mayoreo y etiquetas', included: true },
-      { text: 'Pedidos directo a tu WhatsApp', included: true },
+      { text: 'Productos y categorías sin límite', included: true },
+      { text: 'Variantes, precio de mayoreo, etiquetas y descuentos', included: true },
+      { text: 'Tu enlace, código QR y pedidos directo a tu WhatsApp', included: true },
+      { text: 'Tablero de pedidos: estado, historial y búsqueda', included: true },
     ],
   },
 ];
 
 const FAQ = [
   {
-    q: '¿Cómo activo Plus o Max?',
-    a: 'Crea tu tienda (arranca en Free) y escríbenos por WhatsApp. Activamos tu plan en cuanto quede el pago.',
+    q: `¿Cómo activo el Plan ${go.label}?`,
+    a: 'Crea tu tienda (arranca en Free) y escríbenos por WhatsApp. Pagas por transferencia y activamos tu plan en cuanto quede.',
   },
   {
-    q: '¿Cuánto dura mi plan?',
-    a: 'Un año a partir de que se activa. En tu panel ves la fecha de vencimiento.',
+    q: '¿Cada cuánto se paga?',
+    a: 'Cada mes. En tu panel ves la fecha de vencimiento.',
   },
   {
-    q: '¿Qué pasa si cambio a un plan más chico?',
-    a: 'No se borra nada. Tu tienda muestra lo que entra en el nuevo plan y el resto queda guardado; si vuelves a subir, reaparece.',
+    q: '¿Es obligatorio pagar el armado?',
+    a: `No. Puedes armar tu tienda tú mismo sin costo. Los $${SETUP_PRICE_MXN} son solo si quieres que la armemos por ti.`,
+  },
+  {
+    q: '¿Qué pasa si dejo el Plan Go?',
+    a: 'No se borra nada. Tu tienda muestra lo que entra en Free y el resto queda guardado; si vuelves, reaparece.',
   },
 ];
 
@@ -82,6 +76,9 @@ const STRUCTURED_DATA = [
       '@type': 'Offer',
       name: `Plan ${plan.label}`,
       price: plan.priceMxn,
+      ...(plan.billingMonths && {
+        priceSpecification: { '@type': 'UnitPriceSpecification', price: plan.priceMxn, priceCurrency: 'MXN', unitCode: 'MON' },
+      }),
       priceCurrency: 'MXN',
       description: `${summary} ${features.filter((f) => f.included).map((f) => f.text).join('. ')}.`,
       url: `${SITE_URL}/planes`,
@@ -107,13 +104,13 @@ export default function PlanesPage() {
     <main className="mx-auto max-w-[1200px] space-y-10 px-4 py-6 sm:px-6 sm:py-10">
       <JsonLd data={STRUCTURED_DATA} />
       <section className="mx-auto max-w-2xl space-y-2 text-center">
-        <h1 className="m-0 text-3xl font-extrabold leading-tight sm:text-5xl">Planes anuales de catálogo</h1>
+        <h1 className="m-0 text-3xl font-extrabold leading-tight sm:text-5xl">Planes de catálogo</h1>
         <p className="m-0 text-[var(--muted)] sm:text-lg">
-          Todos los precios son anuales, en pesos mexicanos. Elige el que mejor se adapta a tu negocio.
+          Precios en pesos mexicanos. Empieza gratis o maneja tus pedidos con Plan Go.
         </p>
       </section>
 
-      <section aria-label="Planes" className="grid gap-4 md:grid-cols-3">
+      <section aria-label="Planes" className="mx-auto grid max-w-3xl gap-4 md:grid-cols-2">
         {PLAN_CARDS.map(({ plan, summary, features }) => {
           const ctaHref = plan.priceMxn === 0
             ? '/register'
@@ -132,7 +129,7 @@ export default function PlanesPage() {
                   <span className="text-4xl font-extrabold tabular-nums">
                     {plan.priceMxn === 0 ? 'Gratis' : `$${money(plan.priceMxn)}`}
                   </span>
-                  {plan.priceMxn > 0 && <span className="text-sm font-bold text-[var(--muted)]">MXN / año</span>}
+                  {plan.priceMxn > 0 && <span className="text-sm font-bold text-[var(--muted)]">MXN / mes</span>}
                 </p>
                 <p className="m-0 text-sm text-[var(--muted)]">{summary}</p>
               </div>
@@ -170,6 +167,22 @@ export default function PlanesPage() {
             </article>
           );
         })}
+      </section>
+
+      <section aria-labelledby="setup-title" className="mx-auto flex max-w-3xl flex-col items-start gap-4 rounded-3xl border-2 border-[var(--border)] bg-[var(--card)] p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-1">
+          <h2 id="setup-title" className="m-0 text-lg font-extrabold">¿Prefieres que la armemos por ti?</h2>
+          <p className="m-0 text-sm text-[var(--muted)]">
+            Nos mandas tus fotos y precios y te entregamos tu tienda lista. ${money(SETUP_PRICE_MXN)} MXN, una sola vez.
+          </p>
+        </div>
+        {whatsappPhone && (
+          <Button asChild variant="outline" className="flex-shrink-0">
+            <a href={whatsappHref('Hola, quiero que armen mi tienda en TiendaTap')} target="_blank" rel="noopener noreferrer">
+              <MessageCircle aria-hidden="true" /> Quiero el armado
+            </a>
+          </Button>
+        )}
       </section>
 
       <section aria-labelledby="faq-title" className="mx-auto max-w-3xl space-y-4">

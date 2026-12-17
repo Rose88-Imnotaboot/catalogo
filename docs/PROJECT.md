@@ -53,8 +53,9 @@
   planes. Un vendedor sin tablero ve en "Pedidos" una invitación a Go (con cuántos pedidos tiene
   guardados), sin avisos, y la API y las herramientas MCP de pedidos le responden sin acceso. El
   admin los ve siempre.
-- Vencimiento: cada tienda guarda `Vendor.planExpiresAt` (Free no vence). El admin propone hoy + 1
-  mes (Go) o + 1 año (Max) y puede editarlo. En la web todavía no pasa nada al vencer (ver
+- Vencimiento: cada tienda guarda `Vendor.planExpiresAt` (Free no vence). El admin cambia el plan con
+  un clic en la insignia de plan de la tarjeta (`/admin`): Free, Go (vence en 1 mes) o Renovar +1 mes
+  (`app/admin/vendors/PlanMenu.js`); ya no hay selector de plan al editar la tienda. En la web todavía no pasa nada al vencer (ver
   Pendientes); en las herramientas MCP un plan vencido cuenta como Free.
 - Página pública **`/planes`** con precios, qué incluye cada plan, el armado y preguntas
   frecuentes (planes y precios salen de `app/lib/plans.js`). Free lleva a registrarse; Go y el

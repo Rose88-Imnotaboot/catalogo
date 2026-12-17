@@ -3,12 +3,14 @@
 import { useState } from 'react';
 import { ChevronRight, Trash2 } from 'lucide-react';
 import { Button } from '@/app/components/ui/button';
-import { Badge } from '@/app/components/ui/badge';
-import { getPlan, formatPlanExpiry } from '@/app/lib/plans';
+import { formatPlanExpiry } from '@/app/lib/plans';
+import PlanMenu from './PlanMenu';
 
 export default function VendorCard({ vendor }) {
   const [isActive, setIsActive] = useState(vendor.isActive);
   const [isOnline, setIsOnline] = useState(vendor.isOnline ?? true);
+  const [plan, setPlan] = useState(vendor.plan);
+  const [planExpiresAt, setPlanExpiresAt] = useState(vendor.planExpiresAt || null);
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -34,6 +36,8 @@ export default function VendorCard({ vendor }) {
       if (!response.ok) throw new Error(data.error || 'Error actualizando');
       setIsActive(data.vendor.isActive);
       setIsOnline(data.vendor.isOnline ?? true);
+      setPlan(data.vendor.plan);
+      setPlanExpiresAt(data.vendor.planExpiresAt || null);
     } catch (error) {
       setMessage(error.message || 'Error al cambiar el estado');
     } finally {
@@ -108,10 +112,10 @@ export default function VendorCard({ vendor }) {
         <div className="space-y-0.5">
           <div className="flex items-center gap-2">
             <h3 className="text-base font-extrabold m-0">{vendor.name}</h3>
-            <Badge variant="outline">Plan {getPlan(vendor.plan).label}</Badge>
+            <PlanMenu plan={plan} expiresAt={planExpiresAt} disabled={loading} onSave={updateVendor} />
           </div>
-          {vendor.planExpiresAt && (
-            <p className="m-0 text-sm text-[var(--muted)]">Vence el {formatPlanExpiry(vendor.planExpiresAt)}</p>
+          {planExpiresAt && (
+            <p className="m-0 text-sm text-[var(--muted)]">Vence el {formatPlanExpiry(planExpiresAt)}</p>
           )}
           <span className="text-[var(--muted)] text-sm">/{vendor.slug}</span>
         </div>

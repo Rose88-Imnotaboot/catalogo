@@ -4,13 +4,11 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import * as F from '@/app/lib/form-styles';
 import RegionSelect from '@/app/components/RegionSelect';
-import { getPlan } from '@/app/lib/plans';
-import PlanSelect from '@/app/admin/vendors/PlanSelect';
 import ImageFileInput from '@/app/components/ImageFileInput';
 import { CountrySelect, WhatsappField } from '@/app/components/CountryFields';
 import { DEFAULT_COUNTRY, buildPhone, splitPhone } from '@/app/lib/countries';
 
-// role 'admin': todos los campos (tags, plan, usuario, activa) vía /api/admin/vendors.
+// role 'admin': todos los campos (tags, usuario, activa) vía /api/admin/vendors.
 // role 'vendor': solo los datos de su tienda vía /api/vendors/<id>/config (el servidor valida que sea suya).
 export default function EditVendorForm({ vendor, role = 'admin' }) {
   const isAdmin = role === 'admin';
@@ -33,8 +31,6 @@ export default function EditVendorForm({ vendor, role = 'admin' }) {
   const [email, setEmail] = useState(vendor.userEmail || vendor.Users?.[0]?.email || '');
   const [newPassword, setNewPassword] = useState('');
   const [isActive, setIsActive] = useState(vendor.isActive ?? true);
-  const [plan, setPlan] = useState(getPlan(vendor.plan).key);
-  const [planExpiresAt, setPlanExpiresAt] = useState(vendor.planExpiresAt || '');
   const [message, setMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -62,7 +58,7 @@ export default function EditVendorForm({ vendor, role = 'admin' }) {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(isAdmin
-        ? { name, slug, whatsappPhone, country, slogan, tag1, tag2, isActive, email, newPassword, state, city, plan, planExpiresAt }
+        ? { name, slug, whatsappPhone, country, slogan, tag1, tag2, isActive, email, newPassword, state, city }
         : { name, slug, whatsappPhone, country, slogan, state, city }),
     });
     const data = await res.json();
@@ -132,13 +128,6 @@ export default function EditVendorForm({ vendor, role = 'admin' }) {
           <input className={F.input} value={tag2} onChange={(e) => setTag2(e.target.value)} placeholder="Ej. uñas" />
         </div>
       </div>
-
-      <hr className={F.divider} />
-      <PlanSelect
-        plan={plan}
-        expiresAt={planExpiresAt}
-        onChange={(next) => { setPlan(next.plan); setPlanExpiresAt(next.expiresAt); }}
-      />
 
       <hr className={F.divider} />
       <p className={F.sectionTitle}>Usuario del vendedor</p>
